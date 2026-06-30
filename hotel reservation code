@@ -1,0 +1,169 @@
+
+import java.util.ArrayList;
+import java.util.Scanner;
+
+class Room {
+    int roomNo;
+    boolean booked;
+
+    Room(int roomNo) {
+        this.roomNo = roomNo;
+        this.booked = false;
+    }
+}
+
+class Reservation {
+    String customerName;
+    int roomNo;
+    int days;
+
+    Reservation(String customerName, int roomNo, int days) {
+        this.customerName = customerName;
+        this.roomNo = roomNo;
+        this.days = days;
+    }
+}
+
+public class Main {
+
+    static ArrayList<Room> rooms = new ArrayList<>();
+    static ArrayList<Reservation> reservations = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        for (int i = 101; i <= 110; i++) {
+            rooms.add(new Room(i));
+        }
+
+        while (true) {
+
+            System.out.println("\n==============================");
+            System.out.println(" HOTEL RESERVATION SYSTEM");
+            System.out.println("==============================");
+            System.out.println("1. View Available Rooms");
+            System.out.println("2. Book Room");
+            System.out.println("3. View Reservations");
+            System.out.println("4. Check Out");
+            System.out.println("5. Exit");
+            System.out.print("Enter Choice: ");
+
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    viewRooms();
+                    break;
+                case 2:
+                    bookRoom();
+                    break;
+                case 3:
+                    viewReservations();
+                    break;
+                case 4:
+                    checkout();
+                    break;
+                case 5:
+                    System.out.println("Thank You!");
+                    System.exit(0);
+                default:
+                    System.out.println("Invalid Choice!");
+            }
+        }
+    }
+
+    static void viewRooms() {
+
+        System.out.println("\nAvailable Rooms");
+
+        for (Room r : rooms) {
+            if (!r.booked)
+                System.out.println("Room " + r.roomNo);
+        }
+    }
+
+    static void bookRoom() {
+
+        System.out.print("Enter Customer Name: ");
+        sc.nextLine();
+        String name = sc.nextLine();
+
+        System.out.print("Enter Room Number: ");
+        int roomNo = sc.nextInt();
+
+        System.out.print("Number of Days: ");
+        int days = sc.nextInt();
+
+        for (Room r : rooms) {
+            if (r.roomNo == roomNo) {
+
+                if (r.booked) {
+                    System.out.println("Room Already Booked!");
+                    return;
+                }
+
+                r.booked = true;
+                reservations.add(new Reservation(name, roomNo, days));
+
+                System.out.println("Room Booked Successfully!");
+                return;
+            }
+        }
+
+        System.out.println("Room Not Found!");
+    }
+
+    static void viewReservations() {
+
+        if (reservations.isEmpty()) {
+            System.out.println("No Reservations Found.");
+            return;
+        }
+
+        System.out.println("\nReservation Details");
+
+        for (Reservation r : reservations) {
+            System.out.println("----------------------------");
+            System.out.println("Customer : " + r.customerName);
+            System.out.println("Room No  : " + r.roomNo);
+            System.out.println("Days     : " + r.days);
+            System.out.println("Bill     : Rs." + (r.days * 2000));
+        }
+    }
+
+    static void checkout() {
+
+        System.out.print("Enter Room Number: ");
+        int roomNo = sc.nextInt();
+
+        Reservation removeReservation = null;
+
+        for (Reservation r : reservations) {
+
+            if (r.roomNo == roomNo) {
+
+                int bill = r.days * 2000;
+
+                System.out.println("\nCheckout Successful");
+                System.out.println("Customer : " + r.customerName);
+                System.out.println("Total Bill : Rs." + bill);
+
+                removeReservation = r;
+                break;
+            }
+        }
+
+        if (removeReservation == null) {
+            System.out.println("Reservation Not Found!");
+            return;
+        }
+
+        reservations.remove(removeReservation);
+
+        for (Room room : rooms) {
+            if (room.roomNo == roomNo) {
+                room.booked = false;
+            }
+        }
+    }
+}
